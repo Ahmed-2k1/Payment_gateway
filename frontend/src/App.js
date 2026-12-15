@@ -6,7 +6,10 @@ import { loadStripe } from "@stripe/stripe-js";
 const stripePromise = loadStripe(process.env.REACT_APP_KEY);
 
 function App() {
+  // The price shown here is for display only. The server decides what is charged:
+  // it looks the product up by id and uses its own price.
   const [product] = useState({
+    id: "react-from-meta",
     productname: "React from Meta",
     price: 10,
     productBy: "Meta",
@@ -20,8 +23,13 @@ function App() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ product }),
+      body: JSON.stringify({ productId: product.id }),
     });
+
+    if (!response.ok) {
+      alert("Could not start checkout. Please try again.");
+      return;
+    }
 
     const session = await response.json();
     stripe.redirectToCheckout({ sessionId: session.id });
@@ -37,4 +45,3 @@ function App() {
 }
 
 export default App;
-
